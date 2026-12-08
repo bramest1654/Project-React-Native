@@ -146,5 +146,7 @@ Ke depannya, Anterin akan menambah:
 ## Video Demo
 Link: https://drive.google.com/drive/folders/1uUn7avnlXCweThP9CRHVj-hFvmYJdktJ?usp=sharing
 
+Video Login dan Register Firebase: https://drive.google.com/drive/folders/1d2PbS87wk-8Dpy7Ui4oO6pgjV-IHQdo2
+
 ## Penggunaan AI
 Lihat [AI_USAGE.md](AI_USAGE.md).
