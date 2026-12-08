@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -12,6 +12,13 @@ import BrandHeader from "../components/BrandHeader";
 import GlassCard from "../components/GlassCard";
 import Input from "../components/Input";
 
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+} from "firebase/auth";
+import { auth } from "../firebaseConfig";
+
 export default function LoginScreen({ navigation }) {
   const styles = getStyles(theme);
 
@@ -20,14 +27,21 @@ export default function LoginScreen({ navigation }) {
   const [error, setError] = useState("");
   const [mode, setMode] = useState("login");
   const [name, setName] = useState("");
-    
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        navigation.replace("MainTabs");
+      }
+    });
+    return unsubscribe;
+  }, []);
   function handleLogin() {
-    if(mode === "register" && name === "") {
-      setError("Nama Anda wajib diisi")
+    if (mode === "register" && name === "") {
+      setError("Nama Anda wajib diisi");
       return;
     }
     if (username === "") {
-      setError("Username Anda wajib diisi");
+      setError("Email Anda wajib diisi");
       return;
     }
     if (password.length < 6) {
@@ -35,7 +49,15 @@ export default function LoginScreen({ navigation }) {
       return;
     }
     setError("");
-    navigation.replace("MainTabs");
+    if (mode === "register") {
+      createUserWithEmailAndPassword(auth, username, password).catch((err) =>
+        setError(err.message),
+      );
+    } else {
+      signInWithEmailAndPassword(auth, username, password).catch((err) =>
+        setError(err.message),
+      );
+    }
   }
 
   return (
@@ -71,10 +93,11 @@ export default function LoginScreen({ navigation }) {
           )}
 
           <Input
-            label="Username"
-            placeholder="Masukkan username Anda"
+            label="Email"
+            placeholder="Masukkan email Anda"
             onChangeText={setUsername}
             value={username}
+            keyboardType="email-address"
             autoCapitalize="none"
             autoCorrect={false}
           />
@@ -111,9 +134,7 @@ export default function LoginScreen({ navigation }) {
           </Pressable>
         </GlassCard>
 
-        <Text style={styles.footerNote}>
-          Anterin · Private Driver Service
-        </Text>
+        <Text style={styles.footerNote}>Anterin · Private Driver Service</Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -125,13 +146,13 @@ const getStyles = (theme) =>
       flex: 1,
       backgroundColor: theme.paper,
     },
-        errorText: {
-          switchText: {
-      color: theme.text,
-      textAlign: "center",
-      marginTop: 16,
-    }
-  },
+    errorText: {
+      switchText: {
+        color: theme.text,
+        textAlign: "center",
+        marginTop: 16,
+      },
+    },
     scrollContent: {
       flexGrow: 1,
       paddingHorizontal: 20,
