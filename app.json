@@ -24,7 +24,13 @@
     },
     "plugins": [
       "@react-native-community/datetimepicker",
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Izinkan $(PRODUCT_NAME) memakai lokasi Anda untuk titik penjemputan."
+        }
+      ]
     ],
     "extra": {
       "eas": {

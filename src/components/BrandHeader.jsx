@@ -16,7 +16,6 @@ export default function BrandHeader({ navigation, title, showMenu = true }) {
   const navItems = [
     { label: "Pengaturan", screen: "Settings" },
     { label: "Home", screen: "Home" },
-    { label: "Layanan", screen: "Services" },
     { label: "Booking", screen: "Booking" },
     { label: "Status", screen: "Status" },
   ];

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -21,6 +21,13 @@ import { formatRupiah, calculateTotal } from "../utils/pricing";
 import { validateBookingForm } from "../utils/validation";
 import { createBookingObject, INITIAL_FORM } from "../utils/booking";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withTiming,
+  Easing,
+} from "react-native-reanimated";
+import * as Location from "expo-location";
 
 export default function BookingScreen({ navigation, route }) {
   const styles = getStyles(theme);
@@ -35,6 +42,30 @@ export default function BookingScreen({ navigation, route }) {
   const [confirmedBooking, setConfirmedBooking] = useState(null);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showTimePicker, setShowTimePicker] = useState(false);
+  const iconScale = useSharedValue(0);
+
+  const iconStyle = useAnimatedStyle(() => {
+    return {
+      transform: [{ scale: iconScale.value }],
+    };
+  });
+
+  useEffect(() => {
+    if (packageId) {
+      setSelectedPackage(packages.find((p) => p.id === packageId) || packages[0]);
+      setStep(1);
+    }
+  }, [packageId]);
+
+  useEffect(() => {
+    if (modalOpen) {
+      iconScale.value = 0;
+      iconScale.value = withTiming(1, {
+        duration: 800,
+        easing: Easing.out(Easing.exp),
+      });
+    }
+  }, [modalOpen]);
 
   function updateField(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -72,6 +103,24 @@ export default function BookingScreen({ navigation, route }) {
     await AsyncStorage.setItem("@lastBooking", JSON.stringify(bookingObj));
     setConfirmedBooking(bookingObj);
     setModalOpen(true);
+  }
+
+  async function handleUseLocation() {
+    const { status } = await Location.requestForegroundPermissionsAsync();
+    if (status !== "granted") {
+      Alert.alert("Izin lokasi ditolak", "Isi titik penjemputan secara manual.");
+      return;
+    }
+    try {
+      const position = await Location.getCurrentPositionAsync({});
+      const coords = position.coords;
+      updateField(
+        "pickup",
+        coords.latitude.toFixed(5) + ", " + coords.longitude.toFixed(5),
+      );
+    } catch (err) {
+      Alert.alert("Lokasi tidak ditemukan", "Isi titik penjemputan secara manual.");
+    }
   }
 
   function handleDateChange(event, selectedDate) {
@@ -291,6 +340,15 @@ export default function BookingScreen({ navigation, route }) {
             multiline
             error={errors.pickup}
           />
+          <Pressable
+            style={({ pressed }) => [
+              styles.locationButton,
+              pressed && styles.pressed,
+            ]}
+            onPress={handleUseLocation}
+          >
+            <Text style={styles.textButton}>📍 Pakai lokasi saya</Text>
+          </Pressable>
           <BookingField
             label="Catatan tambahan"
             value={form.notes}
@@ -433,9 +491,9 @@ export default function BookingScreen({ navigation, route }) {
               <Text style={styles.modalCloseText}>×</Text>
             </Pressable>
 
-            <View style={styles.successIcon}>
+            <Animated.View style={[styles.successIcon, iconStyle]}>
               <Text style={styles.successIconText}>✓</Text>
-            </View>
+            </Animated.View>
 
             <Text style={styles.eyebrow}>DRAFT BOOKING TERSIMPAN</Text>
             <Text style={styles.modalTitle}>Siap dikonfirmasi.</Text>
@@ -564,6 +622,7 @@ const getStyles = (theme) =>
       fontWeight: "600",
     },
     twoColumns: { flexDirection: "row", gap: 12 },
+    locationButton: { alignSelf: "flex-start", marginTop: -4, marginBottom: 8 },
     column: { flex: 1 },
     pickerWrap: {
       borderWidth: 1,

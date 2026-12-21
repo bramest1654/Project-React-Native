@@ -147,11 +147,14 @@ const getStyles = (theme) =>
       backgroundColor: theme.paper,
     },
     errorText: {
-      switchText: {
-        color: theme.text,
-        textAlign: "center",
-        marginTop: 16,
-      },
+      color: theme.danger,
+      fontSize: 12,
+      marginBottom: 8,
+    },
+    switchText: {
+      color: theme.text,
+      textAlign: "center",
+      marginTop: 16,
     },
     scrollContent: {
       flexGrow: 1,
