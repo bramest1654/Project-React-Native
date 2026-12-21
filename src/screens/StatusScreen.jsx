@@ -10,6 +10,7 @@ import {
 import BrandHeader from "../components/BrandHeader";
 import theme from "../theme/colors";
 import { formatRupiah } from "../utils/pricing";
+import { getDriver } from "../services/api";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export default function StatusScreen({ navigation, route }) {
@@ -19,6 +20,12 @@ export default function StatusScreen({ navigation, route }) {
       setSavedBooking(str != null ? JSON.parse(str) : null);
     });
   }, [route.params?.booking]);
+  const [driver, setDriver] = useState(null);
+  useEffect(() => {
+    getDriver()
+      .then((data) => setDriver(data))
+      .catch(() => setDriver(null));
+  }, []);
   const booking = route.params?.booking || savedBooking;
   const styles = getStyles(theme);
   const history = booking ? [booking] : [];
@@ -71,14 +78,17 @@ export default function StatusScreen({ navigation, route }) {
                     {formatRupiah(booking.total)}
                   </Text>
                 </View>
+                <View style={styles.gridItem}>
+                  <Text style={styles.gridLabel}>DRIVER</Text>
+                  <Text style={styles.gridValue}>
+                    {driver ? driver.name + " · " + driver.phone : "Memuat data driver..."}
+                  </Text>
+                </View>
               </View>
 
               <View style={styles.actionRow}>
                 <Pressable
-                  style={({ pressed }) => [
-                    styles.outlineButton,
-                    pressed && styles.pressed,
-                  ]}
+                  style={[styles.outlineButton]}
                   onPress={() => navigation.navigate("Booking")}
                 >
                   <Text style={styles.outlineText}>Pesan lagi →</Text>
@@ -93,10 +103,7 @@ export default function StatusScreen({ navigation, route }) {
               Isi detail perjalanan untuk mulai memesan layanan VIP kami.
             </Text>
             <Pressable
-              style={({ pressed }) => [
-                styles.primaryButton,
-                pressed && styles.pressed,
-              ]}
+              style={[styles.primaryButton]}
               onPress={() => navigation.navigate("Booking")}
             >
               <Text style={styles.primaryText}>Mulai booking →</Text>

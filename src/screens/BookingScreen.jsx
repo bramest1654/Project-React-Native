@@ -28,6 +28,7 @@ import Animated, {
   Easing,
 } from "react-native-reanimated";
 import * as Location from "expo-location";
+import { postBooking } from "../services/api";
 
 export default function BookingScreen({ navigation, route }) {
   const styles = getStyles(theme);
@@ -100,6 +101,12 @@ export default function BookingScreen({ navigation, route }) {
 
   async function handleConfirm() {
     const bookingObj = createBookingObject(form, selectedPackage, total);
+    try {
+      const result = await postBooking(bookingObj);
+      bookingObj.serverId = result.id;
+    } catch (err) {
+      bookingObj.serverId = null;
+    }
     await AsyncStorage.setItem("@lastBooking", JSON.stringify(bookingObj));
     setConfirmedBooking(bookingObj);
     setModalOpen(true);
@@ -371,10 +378,7 @@ export default function BookingScreen({ navigation, route }) {
           </View>
 
           <Pressable
-            style={({ pressed }) => [
-              styles.primaryButton,
-              pressed && styles.pressed,
-            ]}
+            style={[styles.primaryButton]}
             onPress={handleReview}
           >
             <Text style={styles.primaryText}>Review pesanan →</Text>
@@ -456,10 +460,7 @@ export default function BookingScreen({ navigation, route }) {
             <Text style={styles.textButton}>← Ubah detail</Text>
           </Pressable>
           <Pressable
-            style={({ pressed }) => [
-              styles.primaryButton,
-              pressed && styles.pressed,
-            ]}
+            style={[styles.primaryButton]}
             onPress={handleConfirm}
           >
             <Text style={styles.primaryText}>Konfirmasi booking →</Text>
@@ -501,6 +502,11 @@ export default function BookingScreen({ navigation, route }) {
               Kode booking kamu{" "}
               <Text style={styles.boldText}>{confirmedBooking?.code}</Text>.
               Admin akan mengecek jadwal lalu menghubungi lewat Telepon/Email.
+            </Text>
+            <Text style={styles.modalBody}>
+              {confirmedBooking?.serverId
+                ? "Terkirim ke server (ID " + confirmedBooking.serverId + ")."
+                : "Belum terkirim ke server, tersimpan di perangkat."}
             </Text>
 
             <Pressable

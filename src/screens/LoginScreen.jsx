@@ -110,10 +110,7 @@ export default function LoginScreen({ navigation }) {
           />
           {error !== "" && <Text style={styles.errorText}>{error}</Text>}
           <Pressable
-            style={({ pressed }) => [
-              styles.loginButton,
-              pressed && styles.pressed,
-            ]}
+            style={[styles.loginButton]}
             onPress={handleLogin}
           >
             <Text style={styles.loginButtonText}>

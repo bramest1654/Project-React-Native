@@ -81,10 +81,7 @@ export default function HomeScreen({ navigation }) {
           </Text>
 
           <Pressable
-            style={({ pressed }) => [
-              styles.primaryButton,
-              pressed && styles.pressed,
-            ]}
+            style={[styles.primaryButton]}
             onPress={() => navigation.navigate("Booking")}
           >
             <Text style={styles.primaryText}>Jadwalkan perjalanan →</Text>

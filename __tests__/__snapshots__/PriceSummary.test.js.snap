@@ -1,0 +1,144 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`PriceSummary sesuai snapshot 1`] = `
+<View
+  style={
+    {
+      "gap": 10,
+      "paddingVertical": 16,
+    }
+  }
+>
+  <View
+    style={
+      {
+        "flexDirection": "row",
+        "justifyContent": "space-between",
+      }
+    }
+  >
+    <Text
+      style={
+        {
+          "color": "#6b7280",
+          "fontSize": 12,
+        }
+      }
+    >
+      Harga paket
+    </Text>
+    <Text
+      style={
+        {
+          "color": "#12233f",
+          "fontSize": 12,
+          "fontWeight": "700",
+        }
+      }
+    >
+      Rp 1.050.000
+    </Text>
+  </View>
+  <View
+    style={
+      {
+        "flexDirection": "row",
+        "justifyContent": "space-between",
+      }
+    }
+  >
+    <Text
+      style={
+        {
+          "color": "#6b7280",
+          "fontSize": 12,
+        }
+      }
+    >
+      Extra hour (×
+      2
+      )
+    </Text>
+    <Text
+      style={
+        {
+          "color": "#12233f",
+          "fontSize": 12,
+          "fontWeight": "700",
+        }
+      }
+    >
+      Rp 200.000
+    </Text>
+  </View>
+  <View
+    style={
+      {
+        "flexDirection": "row",
+        "justifyContent": "space-between",
+      }
+    }
+  >
+    <Text
+      style={
+        {
+          "color": "#6b7280",
+          "fontSize": 12,
+        }
+      }
+    >
+      Tambahan luar kota
+    </Text>
+    <Text
+      style={
+        {
+          "color": "#12233f",
+          "fontSize": 12,
+          "fontWeight": "700",
+        }
+      }
+    >
+      Rp 150.000
+    </Text>
+  </View>
+  <View
+    style={
+      [
+        {
+          "flexDirection": "row",
+          "justifyContent": "space-between",
+        },
+        {
+          "borderTopColor": "#cfd0cf",
+          "borderTopWidth": 1,
+          "marginTop": 4,
+          "paddingTop": 12,
+        },
+      ]
+    }
+  >
+    <Text
+      style={
+        {
+          "color": "#12233f",
+          "fontSize": 14,
+          "fontWeight": "800",
+        }
+      }
+    >
+      Total estimasi
+    </Text>
+    <Text
+      style={
+        {
+          "color": "#c69a43",
+          "fontSize": 14,
+          "fontWeight": "800",
+        }
+      }
+    >
+      Rp 1.400.000
+    </Text>
+  </View>
+</View>
+`;
