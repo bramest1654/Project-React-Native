@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -10,9 +10,16 @@ import {
 import BrandHeader from "../components/BrandHeader";
 import theme from "../theme/colors";
 import { formatRupiah } from "../utils/pricing";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export default function StatusScreen({ navigation, route }) {
-  const booking = route.params?.booking;
+  const [savedBooking, setSavedBooking] = useState(null);
+  useEffect(() => {
+    AsyncStorage.getItem("@lastBooking").then((str) => {
+      setSavedBooking(str != null ? JSON.parse(str) : null);
+    });
+  }, [route.params?.booking]);
+  const booking = route.params?.booking || savedBooking;
   const styles = getStyles(theme);
   const history = booking ? [booking] : [];
 

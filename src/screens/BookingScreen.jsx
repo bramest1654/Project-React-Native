@@ -20,6 +20,7 @@ import theme from "../theme/colors";
 import { formatRupiah, calculateTotal } from "../utils/pricing";
 import { validateBookingForm } from "../utils/validation";
 import { createBookingObject, INITIAL_FORM } from "../utils/booking";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export default function BookingScreen({ navigation, route }) {
   const styles = getStyles(theme);
@@ -66,9 +67,9 @@ export default function BookingScreen({ navigation, route }) {
     setStep(2);
   }
 
-  function handleConfirm() {
+  async function handleConfirm() {
     const bookingObj = createBookingObject(form, selectedPackage, total);
-
+    await AsyncStorage.setItem("@lastBooking", JSON.stringify(bookingObj));
     setConfirmedBooking(bookingObj);
     setModalOpen(true);
   }

@@ -1,15 +1,17 @@
 {
   "expo": {
-    "name": "react-native-sesi-1-3",
-    "slug": "react-native-sesi-1-3",
+    "name": "Anterin",
+    "slug": "anterin",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.bramest1654.anterin"
     },
     "android": {
+      "package": "com.bramest1654.anterin",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -21,7 +23,13 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "@react-native-community/datetimepicker"
-    ]
+      "@react-native-community/datetimepicker",
+      "expo-status-bar"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "a13a712b-4f3c-4f31-9ef3-62bcc2b86333"
+      }
+    }
   }
 }
