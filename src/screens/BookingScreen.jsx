@@ -28,10 +28,14 @@ import Animated, {
   Easing,
 } from "react-native-reanimated";
 import * as Location from "expo-location";
+import Constants from "expo-constants";
 import { postBooking } from "../services/api";
 import MapView, { Marker } from "react-native-maps";
 import ProgressBar from "../components/ProgressBar";
 import LoadingState from "../components/LoadingState";
+
+const canShowMap =
+  Platform.OS === "ios" || Constants.executionEnvironment === "storeClient";
 
 export default function BookingScreen({ navigation, route }) {
   const styles = getStyles(theme);
@@ -365,7 +369,7 @@ export default function BookingScreen({ navigation, route }) {
           >
             <Text style={styles.textButton}>📍 Pakai lokasi saya</Text>
           </Pressable>
-          {pickupCoords && Platform.OS === "ios" && (
+          {pickupCoords && canShowMap && (
             <MapView
               style={styles.map}
               initialRegion={{
