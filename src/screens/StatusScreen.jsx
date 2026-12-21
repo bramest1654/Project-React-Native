@@ -206,7 +206,6 @@ const getStyles = (theme) =>
       borderRadius: 8,
     },
     outlineText: { color: theme.text, fontSize: 12, fontWeight: "800" },
-    pressed: { opacity: 0.7 },
     emptyState: {
       backgroundColor: theme.card,
       padding: 22,

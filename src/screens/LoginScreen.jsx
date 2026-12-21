@@ -211,10 +211,6 @@ const getStyles = (theme) =>
       fontWeight: "800",
       letterSpacing: 0.5,
     },
-    pressed: {
-      opacity: 0.75,
-      transform: [{ scale: 0.98 }],
-    },
 
     footerNote: {
       color: theme.muted,

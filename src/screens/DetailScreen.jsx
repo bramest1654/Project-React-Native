@@ -20,7 +20,7 @@ export default function DetailScreen({ navigation, route }) {
         ))}
                 <Pressable
           onPress={() =>
-            navigation.navigate("MainTabs", {
+            navigation.popTo("MainTabs", {
               screen: "Booking",
               params: { packageId: pkg.id },
             })

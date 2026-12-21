@@ -177,7 +177,7 @@ export default function HomeScreen({ navigation }) {
               },
               {
                 title: "Harga Transparan",
-                desc: "Tarif all-in termasuk bensin, tol, dan driver. Tidak ada biaya tersembunyi.",
+                desc: "Tarif sudah termasuk bensin dan driver. Tol dan parkir dibayar terpisah, tanpa biaya tersembunyi.",
               },
               {
                 title: "Privasi & Kenyamanan",
@@ -406,7 +406,6 @@ const getStyles = (theme) =>
       marginHorizontal: 22,
     },
     primaryText: { color: theme.white, fontSize: 13, fontWeight: "800" },
-    pressed: { opacity: 0.7 },
 
     featureRow: {
       flexDirection: "row",

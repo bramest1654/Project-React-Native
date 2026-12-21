@@ -7,11 +7,7 @@ export default function PackageCard({ item, selected, onSelect }) {
   const styles = getStyles(theme);
   return (
     <Pressable
-      style={({ pressed }) => [
-        styles.card,
-        selected && styles.selectedCard,
-        pressed && styles.pressed,
-      ]}
+      style={[styles.card, selected && styles.selectedCard]}
       onPress={() => onSelect(item)}
     >
       {selected && <View style={styles.goldAccent} />}
@@ -95,7 +91,6 @@ const getStyles = (theme) =>
       shadowRadius: 24,
       shadowOffset: { width: 0, height: 10 },
     },
-    pressed: { opacity: 0.92, transform: [{ scale: 0.99 }] },
     goldAccent: {
       height: 3,
       backgroundColor: theme.gold,

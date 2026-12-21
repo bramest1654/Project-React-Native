@@ -29,6 +29,9 @@ import Animated, {
 } from "react-native-reanimated";
 import * as Location from "expo-location";
 import { postBooking } from "../services/api";
+import MapView, { Marker } from "react-native-maps";
+import ProgressBar from "../components/ProgressBar";
+import LoadingState from "../components/LoadingState";
 
 export default function BookingScreen({ navigation, route }) {
   const styles = getStyles(theme);
@@ -43,6 +46,8 @@ export default function BookingScreen({ navigation, route }) {
   const [confirmedBooking, setConfirmedBooking] = useState(null);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showTimePicker, setShowTimePicker] = useState(false);
+  const [pickupCoords, setPickupCoords] = useState(null);
+  const [sending, setSending] = useState(false);
   const iconScale = useSharedValue(0);
 
   const iconStyle = useAnimatedStyle(() => {
@@ -100,6 +105,7 @@ export default function BookingScreen({ navigation, route }) {
   }
 
   async function handleConfirm() {
+    setSending(true);
     const bookingObj = createBookingObject(form, selectedPackage, total);
     try {
       const result = await postBooking(bookingObj);
@@ -108,6 +114,7 @@ export default function BookingScreen({ navigation, route }) {
       bookingObj.serverId = null;
     }
     await AsyncStorage.setItem("@lastBooking", JSON.stringify(bookingObj));
+    setSending(false);
     setConfirmedBooking(bookingObj);
     setModalOpen(true);
   }
@@ -125,6 +132,10 @@ export default function BookingScreen({ navigation, route }) {
         "pickup",
         coords.latitude.toFixed(5) + ", " + coords.longitude.toFixed(5),
       );
+      setPickupCoords({
+        latitude: coords.latitude,
+        longitude: coords.longitude,
+      });
     } catch (err) {
       Alert.alert("Lokasi tidak ditemukan", "Isi titik penjemputan secara manual.");
     }
@@ -165,6 +176,7 @@ export default function BookingScreen({ navigation, route }) {
             <View style={styles.stepDot} />
             <Text style={styles.stepText}>02 Review</Text>
           </View>
+          <ProgressBar progress={step / 2} />
 
           <Text style={styles.sectionLabel}>PILIH PAKET</Text>
           <View style={styles.miniPackageRow}>
@@ -348,14 +360,29 @@ export default function BookingScreen({ navigation, route }) {
             error={errors.pickup}
           />
           <Pressable
-            style={({ pressed }) => [
-              styles.locationButton,
-              pressed && styles.pressed,
-            ]}
+            style={styles.locationButton}
             onPress={handleUseLocation}
           >
             <Text style={styles.textButton}>📍 Pakai lokasi saya</Text>
           </Pressable>
+          {pickupCoords && Platform.OS === "ios" && (
+            <MapView
+              style={styles.map}
+              initialRegion={{
+                latitude: pickupCoords.latitude,
+                longitude: pickupCoords.longitude,
+                latitudeDelta: 0.01,
+                longitudeDelta: 0.01,
+              }}
+              showsUserLocation
+            >
+              <Marker
+                coordinate={pickupCoords}
+                title="Titik jemput"
+                description={form.pickup}
+              />
+            </MapView>
+          )}
           <BookingField
             label="Catatan tambahan"
             value={form.notes}
@@ -406,6 +433,7 @@ export default function BookingScreen({ navigation, route }) {
           <View style={[styles.stepDot, styles.stepActive]} />
           <Text style={[styles.stepText, styles.stepActive]}>02 Review</Text>
         </View>
+        <ProgressBar progress={step / 2} />
 
         <View style={styles.reviewCard}>
           <Text style={styles.sectionLabel}>REVIEW PESANAN</Text>
@@ -453,18 +481,19 @@ export default function BookingScreen({ navigation, route }) {
         </Text>
 
         <View style={styles.reviewActions}>
-          <Pressable
-            onPress={() => setStep(1)}
-            style={({ pressed }) => pressed && styles.pressed}
-          >
+          <Pressable onPress={() => setStep(1)}>
             <Text style={styles.textButton}>← Ubah detail</Text>
           </Pressable>
-          <Pressable
-            style={[styles.primaryButton]}
-            onPress={handleConfirm}
-          >
-            <Text style={styles.primaryText}>Konfirmasi booking →</Text>
-          </Pressable>
+          {sending ? (
+            <LoadingState message="Mengirim booking ke server..." />
+          ) : (
+            <Pressable
+              style={[styles.primaryButton]}
+              onPress={handleConfirm}
+            >
+              <Text style={styles.primaryText}>Konfirmasi booking →</Text>
+            </Pressable>
+          )}
         </View>
 
         <View style={styles.stickySummary}>
@@ -514,7 +543,6 @@ export default function BookingScreen({ navigation, route }) {
                 setModalOpen(false);
                 navigation.navigate("Status", { booking: confirmedBooking });
               }}
-              style={({ pressed }) => pressed && styles.pressed}
             >
               <Text style={styles.textButton}>Lihat status booking</Text>
             </Pressable>
@@ -629,6 +657,7 @@ const getStyles = (theme) =>
     },
     twoColumns: { flexDirection: "row", gap: 12 },
     locationButton: { alignSelf: "flex-start", marginTop: -4, marginBottom: 8 },
+    map: { height: 180, marginBottom: 16 },
     column: { flex: 1 },
     pickerWrap: {
       borderWidth: 1,
@@ -660,7 +689,6 @@ const getStyles = (theme) =>
       marginTop: 8,
     },
     primaryText: { color: theme.white, fontSize: 13, fontWeight: "800" },
-    pressed: { opacity: 0.7 },
     reviewCard: {
       backgroundColor: theme.card,
       padding: 20,

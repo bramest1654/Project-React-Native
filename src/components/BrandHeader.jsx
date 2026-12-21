@@ -22,7 +22,11 @@ export default function BrandHeader({ navigation, title, showMenu = true }) {
 
   function go(screen) {
     setMenuOpen(false);
-    navigation.navigate(screen);
+    if (screen === "Settings") {
+      navigation.navigate("Settings");
+    } else {
+      navigation.popTo("MainTabs", { screen: screen });
+    }
   }
 
   const BrandContent = (
@@ -42,7 +46,7 @@ export default function BrandHeader({ navigation, title, showMenu = true }) {
       <View style={styles.navInner}>
         {showMenu ? (
           <Pressable
-            onPress={() => navigation.navigate("Home")}
+            onPress={() => go("Home")}
             style={styles.brand}
           >
             {BrandContent}
@@ -87,9 +91,8 @@ export default function BrandHeader({ navigation, title, showMenu = true }) {
                 {navItems.map((item, index) => (
                   <Pressable
                     key={item.screen}
-                    style={({ pressed }) => [
+                    style={[
                       styles.menuItem,
-                      pressed && styles.menuItemPressed,
                       index < navItems.length - 1 && styles.menuItemBorder,
                     ]}
                     onPress={() => go(item.screen)}
@@ -233,7 +236,6 @@ const getStyles = (theme) =>
       borderBottomWidth: 1,
       borderBottomColor: "rgba(255,255,255,0.1)",
     },
-    menuItemPressed: { opacity: 0.6 },
     menuItemText: {
       color: theme.white,
       fontSize: 20,
